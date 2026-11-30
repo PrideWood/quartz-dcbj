@@ -43,24 +43,13 @@ body[data-slug="index"] {
       gap: 1rem;
       padding: 1.05rem 1.25rem;
       border-radius: 0.4rem;
-      background: #243e34;
-      color: #fcf6e7;
+      border: 1px solid #8a9589;
+      background: #d0d8ce;
+      color: #293831;
     }
 
-    .garden-today-copy {
-      display: grid;
-      gap: 0.25rem;
-      line-height: 1.5;
-
-      strong {
-        font-size: 1.3rem;
-      }
-
-      > span {
-        color: #e1e9dd;
-        font-size: 0.9rem;
-        font-weight: 400;
-      }
+    strong {
+      font-size: 1.35rem;
     }
   }
 
@@ -76,11 +65,12 @@ body[data-slug="index"] {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     min-height: 10rem;
     isolation: isolate;
     overflow: hidden;
     padding: clamp(0.9rem, 2.2vw, 1.35rem);
-    border: 1px solid #685f50;
+    border: 1px solid #8d8478;
     border-radius: 0.45rem;
     background: var(--cover);
     color: #26251f;
@@ -98,7 +88,7 @@ body[data-slug="index"] {
       position: absolute;
       z-index: -1;
       inset: 0 0 0 43%;
-      opacity: 0.72;
+      opacity: 0.56;
       background: var(--cover-art);
       content: "";
     }
@@ -108,27 +98,10 @@ body[data-slug="index"] {
       box-shadow: 0 6px 0 #27201126;
     }
 
-    .para-label {
-      font-family: var(--codeFont);
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
     strong {
-      margin: 0.45rem 0 0.85rem;
-      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      font-size: clamp(1.7rem, 3.3vw, 2.35rem);
       letter-spacing: 0.08em;
       line-height: 1.1;
-    }
-
-    .para-caption {
-      margin-top: auto;
-      max-width: 9em;
-      font-size: 0.83rem;
-      font-weight: 500;
-      line-height: 1.45;
     }
 
     .garden-arrow {
@@ -139,27 +112,27 @@ body[data-slug="index"] {
   }
 
   .para-projects {
-    --cover: #efb59f;
-    --cover-art: repeating-radial-gradient(ellipse at 80% 88%, transparent 0 11px, #943e366e 12px 13px, transparent 14px 22px);
+    --cover: #dfc9c2;
+    --cover-art: repeating-radial-gradient(ellipse at 80% 88%, transparent 0 11px, #84605966 12px 13px, transparent 14px 22px);
   }
 
   .para-areas {
-    --cover: #e7d7a2;
+    --cover: #e0d6bd;
     --cover-art:
-      radial-gradient(ellipse at 75% 110%, #85702581 0 49%, transparent 50%),
-      radial-gradient(ellipse at 70% 102%, #a4863a90 0 61%, transparent 62%);
+      radial-gradient(ellipse at 75% 110%, #88775373 0 49%, transparent 50%),
+      radial-gradient(ellipse at 70% 102%, #9f8d687d 0 61%, transparent 62%);
   }
 
   .para-resources {
-    --cover: #bad4e6;
+    --cover: #c7d3d9;
     --cover-art:
-      repeating-linear-gradient(50deg, #355a7e6b 0 2px, transparent 2px 14px),
-      linear-gradient(155deg, transparent 35%, #668da66c 36% 100%);
+      repeating-linear-gradient(50deg, #526e7d67 0 2px, transparent 2px 14px),
+      linear-gradient(155deg, transparent 35%, #7b929d67 36% 100%);
   }
 
   .para-archives {
-    --cover: #c7d4aa;
-    --cover-art: repeating-radial-gradient(ellipse at 96% 75%, #4f67412d 0 9px, #4f67417a 10px 11px, transparent 12px 21px);
+    --cover: #cbd3bf;
+    --cover-art: repeating-radial-gradient(ellipse at 96% 75%, #6776572d 0 9px, #67765770 10px 11px, transparent 12px 21px);
   }
 
   .garden-today > a.internal:focus-visible,
