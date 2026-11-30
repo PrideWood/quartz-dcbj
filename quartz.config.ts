@@ -8,7 +8,7 @@ import * as Plugin from "./quartz/plugins"
  */
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "DCBJ",
+    pageTitle: "dcbj.online",
     pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,
@@ -23,7 +23,7 @@ const config: QuartzConfig = {
       fontOrigin: "local",
       cdnCaching: true,
       typography: {
-        title: "LXGW WenKai GB",
+        title: "Dacnote WenKai Title",
         header: "LXGW WenKai GB",
         body: "LXGW WenKai GB",
         code: "IBM Plex Mono",
@@ -79,7 +79,9 @@ const config: QuartzConfig = {
     ],
     filters: [Plugin.RemoveDrafts()],
     emitters: [
-      Plugin.AliasRedirects(),
+      Plugin.AliasRedirects({
+        movedFolders: { "01_Project/News_Reader": "04_Archive/News_Reader" },
+      }),
       Plugin.ComponentResources(),
       Plugin.ContentPage(),
       Plugin.FolderPage(),

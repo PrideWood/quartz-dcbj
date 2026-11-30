@@ -1,23 +1,194 @@
 @use "./base.scss";
 
+// The WOFF2 subset covers dcbj.online and 大柴的数字花园. Other text uses local or system fonts.
 @font-face {
-  font-family: "LXGW WenKai GB";
-  src:
-    url("static/fonts/LXGWWenKaiGB-Regular.woff2") format("woff2"),
-    url("static/fonts/LXGWWenKaiGB-Regular.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "Dacnote WenKai Title";
+  src: url("static/fonts/dacnote-title.woff2") format("woff2");
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
-@font-face {
-  font-family: "LXGW WenKai GB";
-  src:
-    url("static/fonts/LXGWWenKaiGB-Medium.woff2") format("woff2"),
-    url("static/fonts/LXGWWenKaiGB-Medium.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
+body[data-slug="index"] {
+  .article-title {
+    margin: 0 0 0.3em;
+    font-family: var(--titleFont);
+    font-size: clamp(2.1rem, 5vw, 3.35rem);
+    line-height: 1.18;
+  }
+
+  .garden-intro {
+    margin: 0.75rem 0 0;
+    max-width: 39rem;
+    padding: 0.35rem 1rem;
+    border-inline-start: 3px solid var(--secondary);
+    color: var(--darkgray);
+    font-size: 1.075rem;
+    line-height: 1.75;
+  }
+
+  .garden-arrow {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .garden-today {
+    margin: 1.35rem 0 2.2rem;
+
+    > a.internal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.05rem 1.25rem;
+      border-radius: 0.4rem;
+      background: #243e34;
+      color: #fcf6e7;
+    }
+
+    .garden-today-copy {
+      display: grid;
+      gap: 0.25rem;
+      line-height: 1.5;
+
+      strong {
+        font-size: 1.3rem;
+      }
+
+      > span {
+        color: #e1e9dd;
+        font-size: 0.9rem;
+        font-weight: 400;
+      }
+    }
+  }
+
+  .para-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.7rem, 2vw, 1.2rem);
+    margin: 0.8rem 0 2.3rem;
+  }
+
+  .para-grid > a.para-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 10rem;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(0.9rem, 2.2vw, 1.35rem);
+    border: 1px solid #685f50;
+    border-radius: 0.45rem;
+    background: var(--cover);
+    color: #26251f;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: repeating-linear-gradient(115deg, transparent 0 5px, #1c18120b 5px 6px);
+      content: "";
+    }
+
+    &::after {
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 0 43%;
+      opacity: 0.72;
+      background: var(--cover-art);
+      content: "";
+    }
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 0 #27201126;
+    }
+
+    .para-label {
+      font-family: var(--codeFont);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    strong {
+      margin: 0.45rem 0 0.85rem;
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .para-caption {
+      margin-top: auto;
+      max-width: 9em;
+      font-size: 0.83rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .garden-arrow {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+    }
+  }
+
+  .para-projects {
+    --cover: #efb59f;
+    --cover-art: repeating-radial-gradient(ellipse at 80% 88%, transparent 0 11px, #943e366e 12px 13px, transparent 14px 22px);
+  }
+
+  .para-areas {
+    --cover: #e7d7a2;
+    --cover-art:
+      radial-gradient(ellipse at 75% 110%, #85702581 0 49%, transparent 50%),
+      radial-gradient(ellipse at 70% 102%, #a4863a90 0 61%, transparent 62%);
+  }
+
+  .para-resources {
+    --cover: #bad4e6;
+    --cover-art:
+      repeating-linear-gradient(50deg, #355a7e6b 0 2px, transparent 2px 14px),
+      linear-gradient(155deg, transparent 35%, #668da66c 36% 100%);
+  }
+
+  .para-archives {
+    --cover: #c7d4aa;
+    --cover-art: repeating-radial-gradient(ellipse at 96% 75%, #4f67412d 0 9px, #4f67417a 10px 11px, transparent 12px 21px);
+  }
+
+  .garden-today > a.internal:focus-visible,
+  .para-grid > a.para-card:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 500px) {
+    .garden-intro {
+      padding-inline-end: 0;
+    }
+
+    .para-grid > a.para-card {
+      min-height: 8.25rem;
+
+      .garden-arrow {
+        top: 0.75rem;
+        right: 0.7rem;
+        font-size: 1rem;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .para-grid > a.para-card {
+      transition: none;
+    }
+  }
 }
 
 strong,
@@ -309,4 +480,26 @@ html[saved-theme="dark"] {
 .table-container td a {
   text-decoration: none;
   /* 链接无下划线 */
+}
+
+// One paper backdrop scrolls with the home page, behind the sticky sidebars.
+body[data-slug="index"] {
+  --garden-paper: #f8f2e7;
+  --garden-paper-ink: #76654d20;
+  background-color: var(--garden-paper);
+  background-image:
+    radial-gradient(var(--garden-paper-ink) 0.65px, transparent 0.9px),
+    repeating-linear-gradient(115deg, transparent 0 4px, var(--garden-paper-ink) 5px, transparent 6px 9px);
+  background-size: 5px 5px, auto;
+  background-attachment: scroll;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}
+
+html[saved-theme="dark"] body[data-slug="index"] {
+  --garden-paper: #1b211e;
+  --garden-paper-ink: #e2d6b813;
 }

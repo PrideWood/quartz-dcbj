@@ -5,10 +5,18 @@ import { BuildCtx } from "../../util/ctx"
 import { VFile } from "vfile"
 import path from "path"
 
-async function* processFile(ctx: BuildCtx, file: VFile) {
+interface Options {
+  movedFolders?: Record<string, string>
+}
+
+async function* processFile(ctx: BuildCtx, file: VFile, options?: Options) {
   const ogSlug = simplifySlug(file.data.slug!)
 
-  for (const aliasTarget of file.data.aliases ?? []) {
+  const oldSlugs = Object.entries(options?.movedFolders ?? {}).flatMap(([from, to]) =>
+    ogSlug.startsWith(to + "/") ? [from + ogSlug.slice(to.length)] : [],
+  )
+
+  for (const aliasTarget of [...(file.data.aliases ?? []), ...oldSlugs]) {
     const aliasTargetSlug = (
       isRelativeURL(aliasTarget)
         ? path.normalize(path.join(ogSlug, "..", aliasTarget))
@@ -36,11 +44,11 @@ async function* processFile(ctx: BuildCtx, file: VFile) {
   }
 }
 
-export const AliasRedirects: QuartzEmitterPlugin = () => ({
+export const AliasRedirects: QuartzEmitterPlugin<Options> = (options) => ({
   name: "AliasRedirects",
   async *emit(ctx, content) {
     for (const [_tree, file] of content) {
-      yield* processFile(ctx, file)
+      yield* processFile(ctx, file, options)
     }
   },
   async *partialEmit(ctx, _content, _resources, changeEvents) {
@@ -48,7 +56,7 @@ export const AliasRedirects: QuartzEmitterPlugin = () => ({
       if (!changeEvent.file) continue
       if (changeEvent.type === "add" || changeEvent.type === "change") {
         // add new ones if this file still exists
-        yield* processFile(ctx, changeEvent.file)
+        yield* processFile(ctx, changeEvent.file, options)
       }
     }
   },
