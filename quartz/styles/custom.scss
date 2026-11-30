@@ -27,20 +27,12 @@ body[data-slug="index"] {
     line-height: 1.75;
   }
 
-  .garden-arrow {
-    font-size: 1.25rem;
-    font-weight: 500;
-    line-height: 1;
-  }
 
   .garden-today {
     margin: 1.35rem 0 2.2rem;
 
     > a.internal {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      display: block;
       padding: 1.05rem 1.25rem;
     }
 
@@ -117,11 +109,6 @@ body[data-slug="index"] {
       line-height: 1.1;
     }
 
-    .garden-arrow {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-    }
   }
 
   @media (max-width: 500px) {
@@ -131,12 +118,6 @@ body[data-slug="index"] {
 
     .para-grid > a.para-card {
       min-height: 8.25rem;
-
-      .garden-arrow {
-        top: 0.75rem;
-        right: 0.7rem;
-        font-size: 1rem;
-      }
     }
   }
 
