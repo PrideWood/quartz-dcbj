@@ -1,0 +1,40 @@
+.dacnote-footer {
+  margin-top: 2rem;
+  padding: 0.9rem 0 2rem;
+  border-top: 1px solid var(--gray);
+  color: var(--darkgray);
+  font-size: 0.9rem;
+
+  .dacnote-footer-meta,
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+  }
+
+  button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--secondary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    text-decoration: underline;
+  }
+
+  .dacnote-share-status:not(:empty) {
+    display: block;
+    margin-top: 0.5rem;
+  }
+}

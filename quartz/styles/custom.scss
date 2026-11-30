@@ -1,17 +1,4 @@
-@use "./base.scss";
-
-// The WOFF2 subset covers dcbj.online and Chai's Digital Garden. Other text uses local or system fonts.
-@font-face {
-  font-family: "Dacnote WenKai Title";
-  src: url("static/fonts/dacnote-title.woff2?v=2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-body[data-slug="index"] .article-title {
-  font-family: var(--titleFont);
-}
+@use "./dacnote-fonts";
 
 strong,
 b,
@@ -46,7 +33,7 @@ body::before {
   /* 出血避免边缘细缝 */
   z-index: -1;
   pointer-events: none;
-  background: #FAF8F8;
+  background: #faf8f8;
   /* 你要的偏暖底色 */
 }
 
@@ -55,7 +42,7 @@ body::before {
 :root {
   --grid-size: 20px;
   /* 每格边长 */
-  --grid-line: rgba(30, 60, 90, 0.10);
+  --grid-line: rgba(30, 60, 90, 0.1);
   /* 细格线颜色(亮) */
   --grid-bold: rgba(30, 60, 90, 0.16);
   /* 粗格线(每5格) */
@@ -87,16 +74,27 @@ body::after {
   transform: scale(1);
 }
 
-
 /* 选配：在高 DPI 设备上让线更“发丝” */
 /*（有的屏幕对1px线显粗，可以改为0.5px）*/
 @media (min-resolution: 2dppx) {
   body::after {
     background:
-      repeating-linear-gradient(0deg, var(--grid-line) 0 .5px, transparent .5px var(--grid-size)),
-      repeating-linear-gradient(90deg, var(--grid-line) 0 .5px, transparent .5px var(--grid-size)),
-      repeating-linear-gradient(0deg, var(--grid-bold) 0 .5px, transparent .5px calc(var(--grid-size) * 5)),
-      repeating-linear-gradient(90deg, var(--grid-bold) 0 .5px, transparent .5px calc(var(--grid-size) * 5));
+      repeating-linear-gradient(0deg, var(--grid-line) 0 0.5px, transparent 0.5px var(--grid-size)),
+      repeating-linear-gradient(
+        90deg,
+        var(--grid-line) 0 0.5px,
+        transparent 0.5px var(--grid-size)
+      ),
+      repeating-linear-gradient(
+        0deg,
+        var(--grid-bold) 0 0.5px,
+        transparent 0.5px calc(var(--grid-size) * 5)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        var(--grid-bold) 0 0.5px,
+        transparent 0.5px calc(var(--grid-size) * 5)
+      );
   }
 }
 
@@ -137,16 +135,16 @@ html[reader-mode="on"] body::after {
 html[saved-theme="dark"] body::before {
   background:
     /* 顶部一点高光，避免通篇死黑（可调） */
-    linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0)) 0 0/100% 160px no-repeat,
-    /* 底部极轻阴影，增强层次 */
-    linear-gradient(0deg, rgba(0, 0, 0, .35), rgba(0, 0, 0, 0)) 0 100%/100% 200px no-repeat,
-    /* 深色纸张底色 */
-    #0D1117;
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0)) 0 0/100% 160px
+      no-repeat,
+    /* 底部极轻阴影，增强层次 */ linear-gradient(0deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0)) 0
+      100%/100% 200px no-repeat,
+    /* 深色纸张底色 */ #0d1117;
 }
 
 /* 如果深色下格线太淡/太实，这里给一个建议的对比度区间 */
 html[saved-theme="dark"] {
-  --grid-line: rgba(255, 255, 255, 0.10);
+  --grid-line: rgba(255, 255, 255, 0.1);
   /* 0.08–0.12 之间调 */
   --grid-bold: rgba(255, 255, 255, 0.18);
   /* 0.14–0.22 之间调 */
@@ -197,7 +195,11 @@ html[saved-theme="dark"] {
 /* 移动端：让顶部 leftbar 不再固定，随内容滚动 */
 @media (max-width: 800px) {
   .left.sidebar > .flex-component {
-    width: min(48%, 8.5rem);
+    flex: 0 0 min(48%, 8.5rem);
+  }
+
+  .left.sidebar .page-title a {
+    white-space: nowrap;
   }
 
   /* 1) 取消固定/吸顶效果 */
@@ -214,7 +216,7 @@ html[saved-theme="dark"] {
 
   /* 2) 如果主题为固定头部预留了上内边距/间距，这里一并清掉 */
   .page,
-  .page>.content,
+  .page > .content,
   main {
     padding-top: 0 !important;
     margin-top: 0 !important;
@@ -244,7 +246,7 @@ html[saved-theme="dark"] {
 
 /* 想要更窄/更宽就调这个值 */
 
-.table-container>table {
+.table-container > table {
   width: calc(100% - var(--right-inset)) !important;
   /* 总宽减去右侧缩进 */
   margin-left: 0 !important;
@@ -277,7 +279,7 @@ html[saved-theme="dark"] {
   overflow-wrap: anywhere;
 }
 
-.table-container tr>*:last-child {
+.table-container tr > *:last-child {
   border-right: 0;
 }
 
@@ -305,4 +307,54 @@ html[saved-theme="dark"] {
 .table-container td a {
   text-decoration: none;
   /* 链接无下划线 */
+}
+
+.left.sidebar .search {
+  min-width: 0;
+  & > .search-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    width: 100%;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 0.65rem;
+    border: 1px solid var(--darkgray);
+    border-color: color-mix(in srgb, var(--darkgray) 58%, var(--light));
+    border-radius: 4px;
+    background: var(--light);
+    background: color-mix(in srgb, var(--lightgray) 60%, var(--light));
+    color: var(--darkgray);
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+
+    svg {
+      flex: none;
+      width: 18px;
+      height: 18px;
+
+      .search-path {
+        stroke: currentColor;
+        stroke-width: 2px;
+      }
+    }
+  }
+
+  .search-button p {
+    margin: 0;
+  }
+  .search-button kbd {
+    display: none;
+  }
+}
+
+article img {
+  display: block;
+  margin: 1rem auto;
 }
