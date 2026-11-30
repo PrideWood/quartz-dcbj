@@ -1,9 +1,9 @@
 @use "./base.scss";
 
-// The WOFF2 subset covers dcbj.online and 大柴的数字花园. Other text uses local or system fonts.
+// The WOFF2 subset covers dcbj.online and Chai's Digital Garden. Other text uses local or system fonts.
 @font-face {
   font-family: "Dacnote WenKai Title";
-  src: url("static/fonts/dacnote-title.woff2") format("woff2");
+  src: url("static/fonts/dacnote-title.woff2?v=2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -284,6 +284,37 @@ html[saved-theme="dark"] {
   /* 如果有毛玻璃效果则取消 */
 }
 
+// Keep toolbar actions and their icons on a common centerline at every width.
+.left.sidebar .flex-component {
+  align-items: center;
+
+  :is(.search-button, .darkmode, .readermode, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    color: var(--darkgray);
+    line-height: 1;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: -2px;
+    }
+
+    > svg {
+      position: static;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+    }
+  }
+}
+
 /* 移动端：让顶部 leftbar 不再固定，随内容滚动 */
 @media (max-width: 800px) {
 
@@ -305,67 +336,6 @@ html[saved-theme="dark"] {
   main {
     padding-top: 0 !important;
     margin-top: 0 !important;
-  }
-
-  /* 对齐 icon 行 */
-  .left.sidebar .flex-component {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-  }
-
-  .left.sidebar .flex-component .search-button,
-  .left.sidebar .flex-component .darkmode,
-  .left.sidebar .flex-component .readermode,
-  .left.sidebar .flex-component a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 36px;
-    padding: 0 10px;
-    line-height: 1;
-    border: 0;
-    -webkit-appearance: none;
-  }
-
-  .left.sidebar .flex-component .search-button p {
-    margin: 0;
-    line-height: 1;
-  }
-
-  .left.sidebar .flex-component svg {
-    width: 22px;
-    height: 22px;
-    display: block;
-    /* iOS 不再下坠 */
-  }
-
-  .left.sidebar .flex-component a[title="开往-友链接力"] svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  /* 默认（亮色）：只显示太阳，隐藏月亮 */
-  .left.sidebar .darkmode .dayIcon {
-    display: block;
-  }
-
-  .left.sidebar .darkmode .nightIcon {
-    display: none;
-  }
-
-  /* 夜间：只显示月亮，隐藏太阳 */
-  html[saved-theme="dark"] .left.sidebar .darkmode .dayIcon {
-    display: none;
-  }
-
-  html[saved-theme="dark"] .left.sidebar .darkmode .nightIcon {
-    display: block;
-  }
-
-  /* 可选：给图标一个轻微过渡，切换更顺滑 */
-  .left.sidebar .darkmode svg {
-    transition: opacity .5s ease;
   }
 }
 
