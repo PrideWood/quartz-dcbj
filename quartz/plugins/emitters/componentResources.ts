@@ -17,6 +17,7 @@ import {
 } from "../../util/theme"
 import { Features, transform } from "lightningcss"
 import { transform as transpile } from "esbuild"
+import { siteStylesheetSlug } from "../../util/resources"
 import { write } from "./helpers"
 
 type ComponentResources = {
@@ -285,24 +286,24 @@ export const ComponentResources: QuartzEmitterPlugin = () => {
         joinScripts(componentResources.afterDOMLoaded),
       ])
 
-      yield write({
-        ctx,
-        slug: "index" as FullSlug,
-        ext: ".css",
-        content: transform({
-          filename: "index.css",
-          code: Buffer.from(stylesheet),
-          minify: true,
-          targets: {
-            safari: (15 << 16) | (6 << 8), // 15.6
-            ios_saf: (15 << 16) | (6 << 8), // 15.6
-            edge: 115 << 16,
-            firefox: 102 << 16,
-            chrome: 109 << 16,
-          },
-          include: Features.MediaQueries,
-        }).code.toString(),
-      })
+      const css = transform({
+        filename: "index.css",
+        code: Buffer.from(stylesheet),
+        minify: true,
+        targets: {
+          safari: (15 << 16) | (6 << 8), // 15.6
+          ios_saf: (15 << 16) | (6 << 8), // 15.6
+          edge: 115 << 16,
+          firefox: 102 << 16,
+          chrome: 109 << 16,
+        },
+        include: Features.MediaQueries,
+      }).code.toString()
+
+      const stylesheetSlugs = new Set(["index", siteStylesheetSlug()])
+      for (const slug of stylesheetSlugs) {
+        yield write({ ctx, slug: slug as FullSlug, ext: ".css", content: css })
+      }
 
       yield write({
         ctx,

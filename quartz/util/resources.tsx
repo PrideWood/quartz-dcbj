@@ -60,6 +60,12 @@ export function CSSResourceToStyleElement(resource: CSSResource, preserve?: bool
   }
 }
 
+// A deploy-specific URL keeps cached CSS from being applied to newer markup.
+export function siteStylesheetSlug(): string {
+  const revision = process.env.GITHUB_SHA
+  return revision ? `index.${revision.slice(0, 12)}` : "index"
+}
+
 export interface StaticResources {
   css: CSSResource[]
   js: JSResource[]

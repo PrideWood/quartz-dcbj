@@ -10,8 +10,10 @@
     height: 36px;
     box-sizing: border-box;
     padding: 0 0.65rem;
-    border: 1px solid var(--lightgray);
+    border: 1px solid var(--darkgray);
+    border-color: color-mix(in srgb, var(--darkgray) 58%, var(--light));
     border-radius: 4px;
+    background: var(--light);
     background: color-mix(in srgb, var(--lightgray) 60%, var(--light));
     color: var(--darkgray);
     font: inherit;
