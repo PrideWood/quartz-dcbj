@@ -136,7 +136,7 @@ html[saved-theme="dark"] {
 // Center the icon row under the search field on content and list pages.
 .left.sidebar > .flex-component {
   width: 100%;
-  max-width: 14rem;
+  max-width: 9rem;
   min-width: 0;
 
   :is(.darkmode, .readermode, a) {
@@ -169,7 +169,7 @@ html[saved-theme="dark"] {
 /* 移动端：让顶部 leftbar 不再固定，随内容滚动 */
 @media (max-width: 800px) {
   .left.sidebar > .flex-component {
-    width: min(48%, 12rem);
+    width: min(48%, 9rem);
   }
 
   /* 1) 取消固定/吸顶效果 */
