@@ -27,6 +27,30 @@ const ExternalLinkButton = () =>
     )
   )
 
+const sidebarControls = Component.Flex({
+  direction: "column",
+  gap: "0.35rem",
+  components: [
+    { Component: Component.Search(), align: "stretch" },
+    {
+      Component: Component.Flex({
+        gap: "0.35rem",
+        components: [
+          { Component: Component.Darkmode() },
+          { Component: Component.ReaderMode() },
+          { Component: ExternalLinkButton },
+        ],
+      }),
+    },
+  ],
+})
+
+const sidebarHeader = [
+  Component.PageTitle(),
+  Component.MobileOnly(Component.Spacer()),
+  sidebarControls,
+]
+
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
@@ -65,24 +89,11 @@ export const defaultContentPageLayout: PageLayout = {
       condition: (page) => page.fileData.slug !== "index",
     }),
     Component.ArticleTitle(),
-    Component.ConditionalRender({
-      component: Component.ContentMeta(),
-      condition: (page) => page.fileData.slug !== "index",
-    }),
+    Component.ContentMeta(),
     Component.TagList(),
   ],
   left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
-      gap: "0.35rem",
-      components: [
-        { Component: Component.Search() },
-        { Component: Component.Darkmode() },
-        { Component: Component.ReaderMode() },
-        { Component: ExternalLinkButton }, // 添加“开往”链接
-      ],
-    }),
+    ...sidebarHeader,
     Component.DesktopOnly(Component.Explorer()),
   ],
   right: [
@@ -97,15 +108,7 @@ export const defaultContentPageLayout: PageLayout = {
 export const defaultListPageLayout: PageLayout = {
   beforeBody: [Component.Breadcrumbs(), Component.ArticleTitle(), Component.ContentMeta()],
   left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
-      gap: "0.35rem",
-      components: [
-        { Component: Component.Search() },
-        { Component: Component.Darkmode() },
-      ],
-    }),
+    ...sidebarHeader,
     Component.Explorer(),
   ],
   right: [],
