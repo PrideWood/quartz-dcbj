@@ -338,8 +338,25 @@ article img {
   margin: 1rem auto;
 }
 
+body[data-slug="404"] .center.minimal > article {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+
+  > * {
+    margin: 0;
+  }
+}
+
 article .not-found-illustration {
   width: min(100%, 200px);
   height: auto;
-  margin: 2rem 0;
 }
