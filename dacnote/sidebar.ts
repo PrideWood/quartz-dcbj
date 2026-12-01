@@ -13,6 +13,7 @@ const ExternalLinkButton = () =>
   h(
     "a",
     {
+      class: "travellings-button",
       href: "https://www.travellings.cn/go.html",
       target: "_blank",
       rel: "noopener noreferrer",

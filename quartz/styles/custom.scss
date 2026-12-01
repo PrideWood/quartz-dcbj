@@ -136,7 +136,7 @@ main.center article h2:not(.callout h2) {
   max-width: 8.5rem;
   min-width: 0;
 
-  :is(.darkmode, .readermode, a) {
+  :is(.darkmode, .readermode, .travellings-button) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -336,4 +336,10 @@ main.center article h2:not(.callout h2) {
 article img {
   display: block;
   margin: 1rem auto;
+}
+
+article .not-found-illustration {
+  width: min(100%, 200px);
+  height: auto;
+  margin: 2rem 0;
 }

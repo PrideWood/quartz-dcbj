@@ -9,6 +9,11 @@ const NotFound: QuartzComponent = ({ cfg, ctx }: QuartzComponentProps) => {
   return (
     <article class="popover-hint">
       <h1>404</h1>
+      <img
+        class="not-found-illustration"
+        src={`${baseDir.replace(/\/$/, "")}/static/404-illustration.svg`}
+        alt=""
+      />
       <p>{i18n(cfg.locale).pages.error.notFound}</p>
       <a href={baseDir}>{i18n(cfg.locale).pages.error.home}</a>
       <script
