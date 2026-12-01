@@ -4,6 +4,8 @@ import { Darkmode } from "@quartz-community/darkmode/components"
 import { ReaderMode } from "@quartz-community/reader-mode/components"
 import { PageTitle } from "@quartz-community/page-title/components"
 import { Spacer } from "@quartz-community/spacer/components"
+import { Explorer } from "@quartz-community/explorer/components"
+import DesktopOnly from "../quartz/components/DesktopOnly"
 import Flex from "../quartz/components/Flex"
 import MobileOnly from "../quartz/components/MobileOnly"
 
@@ -50,4 +52,10 @@ const sidebarControls = Flex({
   ],
 })
 
-export const sidebarHeader = [PageTitle(), MobileOnly(Spacer()), sidebarControls]
+// The left column is assembled here. Quartz's manifest defaults would add a second toolbar.
+export const gardenSidebar = [
+  PageTitle(),
+  MobileOnly(Spacer()),
+  sidebarControls,
+  DesktopOnly(Explorer()),
+]

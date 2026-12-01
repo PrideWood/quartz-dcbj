@@ -15,148 +15,119 @@ thead {
   text-shadow: 0.02em 0 0 currentColor;
 }
 
-// put your custom CSS here!
-
-/* 基础：亮色（默认） */
-html,
-body {
-  min-height: 100%;
-  margin: 0;
-  background: transparent;
-}
-
-/* —— 全局：暖白底色 —— */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -2px;
-  /* 出血避免边缘细缝 */
-  z-index: -1;
-  pointer-events: none;
-  background: #faf8f8;
-  /* 你要的偏暖底色 */
-}
-
-/* —— 全局：方格叠加层 —— */
-/* 调参区：格子大小 & 颜色 */
+// Keep the site's graph paper on one scrolling surface behind all three columns.
 :root {
-  --grid-size: 20px;
-  /* 每格边长 */
-  --grid-line: rgba(30, 60, 90, 0.1);
-  /* 细格线颜色(亮) */
-  --grid-bold: rgba(30, 60, 90, 0.16);
-  /* 粗格线(每5格) */
+  --paper-minor: #526ba314;
+  --paper-major: #526ba324;
+  --panel: #eff2fa;
+  --panel-hover: #dfe9fa;
+  --panel-border: #9cacc7;
+  --toc-accent: #7c86b3;
+  --folder-blue: #315b92;
+  --folder-violet: #694f84;
+  --folder-teal: #326963;
+  --folder-rose: #8d5062;
 }
 
-html[saved-theme="dark"] {
-  --grid-line: rgba(255, 255, 255, 0.08);
-  --grid-bold: rgba(255, 255, 255, 0.12);
+:root[saved-theme="dark"] {
+  --paper-minor: #9bb6f510;
+  --paper-major: #9bb6f51a;
+  --panel: #242e46;
+  --panel-hover: #323f5f;
+  --panel-border: #677da7;
+  --toc-accent: #a4afe4;
+  --folder-blue: #a9c7ff;
+  --folder-violet: #c7afed;
+  --folder-teal: #8bd4c6;
+  --folder-rose: #e5aebe;
 }
 
-/* 固定像素大小的方格，不随缩放比例变化 */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-
-  /* 使用绝对像素值（px），避免 rem/vw 在缩放时重新计算 */
-  background:
-    repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 20px),
-    repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 20px),
-    repeating-linear-gradient(0deg, var(--grid-bold) 0 1px, transparent 1px 100px),
-    repeating-linear-gradient(90deg, var(--grid-bold) 0 1px, transparent 1px 100px);
-
-  /* 关键：让背景固定在视口，不随内容缩放或滚动 */
-  background-attachment: fixed;
-  background-size: auto;
-  transform: scale(1);
-}
-
-/* 选配：在高 DPI 设备上让线更“发丝” */
-/*（有的屏幕对1px线显粗，可以改为0.5px）*/
-@media (min-resolution: 2dppx) {
-  body::after {
-    background:
-      repeating-linear-gradient(0deg, var(--grid-line) 0 0.5px, transparent 0.5px var(--grid-size)),
-      repeating-linear-gradient(
-        90deg,
-        var(--grid-line) 0 0.5px,
-        transparent 0.5px var(--grid-size)
-      ),
-      repeating-linear-gradient(
-        0deg,
-        var(--grid-bold) 0 0.5px,
-        transparent 0.5px calc(var(--grid-size) * 5)
-      ),
-      repeating-linear-gradient(
-        90deg,
-        var(--grid-bold) 0 0.5px,
-        transparent 0.5px calc(var(--grid-size) * 5)
-      );
-  }
-}
-
-// Light mode uses one paper surface across the page and both sidebars.
-html:not([saved-theme="dark"]) body {
-  --paper-grid-size: 20px;
-  --paper-grid-minor: #62554721;
-  --paper-grid-major: #62554730;
-  background-color: #f8f2e7;
+body {
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--light);
   background-image:
-    linear-gradient(to right, var(--paper-grid-major) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--paper-grid-major) 1px, transparent 1px),
-    linear-gradient(to right, var(--paper-grid-minor) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--paper-grid-minor) 1px, transparent 1px);
+    linear-gradient(to right, var(--paper-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--paper-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-minor) 1px, transparent 1px);
   background-size:
-    calc(var(--paper-grid-size) * 5) calc(var(--paper-grid-size) * 5),
-    calc(var(--paper-grid-size) * 5) calc(var(--paper-grid-size) * 5),
-    var(--paper-grid-size) var(--paper-grid-size),
-    var(--paper-grid-size) var(--paper-grid-size);
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
   background-attachment: scroll;
-
-  &::before,
-  &::after {
-    content: none;
-  }
 }
 
-html[reader-mode="on"]:not([saved-theme="dark"]) body {
+html[reader-mode="on"] body {
   background-image: none;
 }
 
-/* 阅读模式：弱化网格（可选） */
-html[reader-mode="on"] body::after {
-  opacity: 0;
+.left.sidebar .page-title {
+  line-height: 1.16;
 }
 
-/* 夜间模式：把纸张底色改成深色，同时保留轻微顶/底晕影（可选） */
-html[saved-theme="dark"] body::before {
-  background:
-    /* 顶部一点高光，避免通篇死黑（可调） */
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0)) 0 0/100% 160px
-      no-repeat,
-    /* 底部极轻阴影，增强层次 */ linear-gradient(0deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0)) 0
-      100%/100% 200px no-repeat,
-    /* 深色纸张底色 */ #0d1117;
+.left.sidebar .explorer {
+  .title-button {
+    color: var(--darkgray);
+  }
+
+  .folder-container[data-folderpath="01_project/index"] {
+    --folder: var(--folder-blue);
+  }
+
+  .folder-container[data-folderpath="02_area/index"] {
+    --folder: var(--folder-violet);
+  }
+
+  .folder-container[data-folderpath="03_resources/index"] {
+    --folder: var(--folder-teal);
+  }
+
+  .folder-container[data-folderpath="04_archive/index"] {
+    --folder: var(--folder-rose);
+  }
+
+  .folder-container[data-folderpath] {
+    color: var(--folder, var(--secondary));
+
+    .folder-title,
+    .folder-icon {
+      color: inherit;
+    }
+  }
+
+  .folder-container,
+  .nav-file-title {
+    border-radius: 5px;
+  }
+
+  .folder-container:hover,
+  .nav-file-title:hover,
+  .nav-file-title.active {
+    background-color: var(--panel-hover);
+  }
 }
 
-/* 如果深色下格线太淡/太实，这里给一个建议的对比度区间 */
-html[saved-theme="dark"] {
-  --grid-line: rgba(255, 255, 255, 0.1);
-  /* 0.08–0.12 之间调 */
-  --grid-bold: rgba(255, 255, 255, 0.18);
-  /* 0.14–0.22 之间调 */
+main.center > .page-header .article-title {
+  color: var(--secondary);
 }
 
-/* 让左侧 sidebar 背景透明，渐变背景透上来 */
-.left.sidebar {
-  background: transparent !important;
-  box-shadow: none !important;
-  /* 去掉可能的阴影 */
-  backdrop-filter: none !important;
-  /* 如果有毛玻璃效果则取消 */
+main.center article h2:not(.callout h2) {
+  border-inline-start: 2px solid var(--toc-accent);
+  padding-inline-start: 0.6rem;
+}
+
+.right.sidebar {
+  .graph-container,
+  .toc-content {
+    border-color: var(--panel-border);
+  }
+
+  .graph-container {
+    border-radius: 9px;
+    background-color: color-mix(in srgb, var(--panel) 70%, transparent);
+  }
 }
 
 // Center the icon row under the search field on content and list pages.
@@ -175,8 +146,14 @@ html[saved-theme="dark"] {
     margin: 0;
     padding: 0;
     color: var(--darkgray);
+    border-radius: 8px;
     line-height: 1;
     text-decoration: none;
+
+    &:hover {
+      color: var(--secondary);
+      background-color: var(--panel-hover);
+    }
 
     &:focus-visible {
       outline: 2px solid var(--secondary);
@@ -320,14 +297,16 @@ html[saved-theme="dark"] {
     height: 36px;
     box-sizing: border-box;
     padding: 0 0.65rem;
-    border: 1px solid var(--darkgray);
-    border-color: color-mix(in srgb, var(--darkgray) 58%, var(--light));
-    border-radius: 4px;
-    background: var(--light);
-    background: color-mix(in srgb, var(--lightgray) 60%, var(--light));
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    background: var(--panel);
     color: var(--darkgray);
     font: inherit;
     cursor: pointer;
+
+    &:hover {
+      background: var(--panel-hover);
+    }
 
     &:focus-visible {
       outline: 2px solid var(--secondary);
