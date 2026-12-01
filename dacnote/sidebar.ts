@@ -60,3 +60,14 @@ export const gardenSidebar = [
   sidebarControls,
   DesktopOnly(Explorer()),
 ]
+
+// The canvas drawer supplies its own toggle and scrolling file tree at every width.
+export const canvasSidebar = [
+  PageTitle(),
+  Flex({
+    direction: "column",
+    gap: "0.5rem",
+    components: [{ Component: Search(), align: "stretch" }, { Component: Darkmode() }],
+  }),
+  Explorer(),
+]

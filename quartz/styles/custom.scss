@@ -360,3 +360,20 @@ article .not-found-illustration {
   width: min(100%, 200px);
   height: auto;
 }
+
+.canvas-sidebar {
+  > .page-title {
+    text-align: center;
+  }
+
+  > .flex-component {
+    align-self: center;
+    width: min(100%, 14rem);
+  }
+
+  .search,
+  .search > .search-button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
