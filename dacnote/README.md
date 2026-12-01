@@ -1,6 +1,6 @@
 # Dacnote on Quartz 5
 
-The site runs the upstream Quartz v5.3.1 release. The GitHub default branch
+The site runs the upstream Quartz v5.4.2 release. The GitHub default branch
 remains named `v4` so the content repository's existing `content-updated`
 dispatch still reaches the Pages workflow. The workflow checks out
 `PrideWood/quartz-content` into `content/` and builds with the Node version in
