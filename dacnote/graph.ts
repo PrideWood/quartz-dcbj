@@ -23,12 +23,13 @@ export function styleGardenGraph(script: string): string {
   )
   replace(
     'oe.force("radial",o.forceRadial(at).strength(.2))',
-    `var gardenExtent = Math.max(64, 14 * Math.sqrt(te.length)) + 12
+    `var gardenExtent = Math.max(64, 12 * Math.sqrt(te.length)) + 12
     const radius = gardenExtent - 12
     // Start throughout the disk. All notes remain free to move during relaxation.
-    te.forEach((node, i) => {
-      const distance = radius * Math.sqrt((i + .5) / te.length)
-      const angle = i * Math.PI * (3 - Math.sqrt(5))
+    const random = o.randomLcg(0.413)
+    te.forEach(node => {
+      const distance = radius * Math.sqrt(random())
+      const angle = random() * 2 * Math.PI
       node.x = distance * Math.cos(angle)
       node.y = distance * Math.sin(angle)
     })
@@ -61,20 +62,10 @@ export function styleGardenGraph(script: string): string {
       }
     }
     oe.force("center", null)
-    oe.force("charge").distanceMax(100)
-    const gravity = .001
+    oe.force("charge").strength(node => Yu.has(node.id) ? -36 : -16).distanceMax(75)
+    const gravity = .0095
     oe.force("garden-x", o.forceX(0).strength(gravity))
-      .force("garden-y", o.forceY(0).strength(gravity))
-      .force("garden-edge", alpha => {
-        for (const node of te) {
-          const distance = Math.hypot(node.x, node.y)
-          const overflow = distance + Oe(node) - radius
-          if (overflow <= 0) continue
-          const pull = alpha * overflow / distance
-          node.vx -= node.x * pull
-          node.vy -= node.y * pull
-        }
-      })`,
+      .force("garden-y", o.forceY(0).strength(gravity))`,
   )
   replace(
     "o.select(I.canvas).call(Ct)",
