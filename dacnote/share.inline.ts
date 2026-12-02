@@ -1,3 +1,5 @@
+let shareStatusTimeout: number | undefined
+
 document.addEventListener("click", async (event) => {
   if (!(event.target instanceof Element)) return
   const button = event.target.closest<HTMLButtonElement>("[data-share-page]")
@@ -21,6 +23,7 @@ document.addEventListener("click", async (event) => {
   }
 
   button.disabled = true
+  window.clearTimeout(shareStatusTimeout)
   status.textContent = ""
   try {
     const response = await fetch("https://go.dacnote.cn/api/shorten.php", {
@@ -43,5 +46,8 @@ document.addEventListener("click", async (event) => {
     }
   } finally {
     button.disabled = false
+    shareStatusTimeout = window.setTimeout(() => {
+      status.textContent = ""
+    }, 3000)
   }
 })
