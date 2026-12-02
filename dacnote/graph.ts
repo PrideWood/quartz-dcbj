@@ -12,41 +12,66 @@ export function styleGardenGraph(script: string): string {
   }
 
   replace("2+Math.sqrt(Yu.get(D.id)||0)", "2.8+1.08*Math.sqrt(Yu.get(D.id)||0)")
+  // Filter the graph's private map before the plugin constructs links and degrees.
+  replace(
+    "u.set($(t),e[t])",
+    'if (!/\\.base$/i.test(e[t]?.filePath || t)) u.set($(t),e[t])',
+  )
+  replace(
+    "Re=Wu(tu,C,",
+    'Re=Wu(Ce < 0 && !Vu ? new Map([...tu].filter(([id]) => !id.startsWith("tags/"))) : tu,C,',
+  )
   replace(
     'oe.force("radial",o.forceRadial(at).strength(.2))',
-    `const isolated = te.filter(node => !Yu.has(node.id) && !node.id.startsWith("tags/"))
-      .sort((a, b) => a.id.localeCompare(b.id))
-    const innerRadius = Math.max(at, Math.sqrt(te.length - isolated.length) * 8)
-    oe.force("radial", o.forceRadial(innerRadius).strength(.2))
-    // Allow several staggered rows when a single perimeter would overlap.
-    let start = 0, row = 0
-    const anchors = []
-    while (start < isolated.length) {
-      const radius = innerRadius + 32 + row * 12
-      const capacity = Math.max(1, Math.floor(2 * Math.PI * radius / 12))
-      const count = Math.min(capacity, isolated.length - start)
-      for (let i = 0; i < count; i++) {
-        const angle = 2 * Math.PI * (i + (row % 2) / 2) / count
-        const node = isolated[start + i]
-        node.x = radius * Math.cos(angle)
-        node.y = radius * Math.sin(angle)
-        anchors.push({node, x: node.x, y: node.y})
-      }
-      start += count
-      row++
-    }
-    oe.force("garden-perimeter", () => {
-      for (const {node, x, y} of anchors) {
-        if (node.fx == null) node.vx = (x - node.x) * .65
-        if (node.fy == null) node.vy = (y - node.y) * .65
-      }
-    })`,
+    `const singles = te.filter(node => !Yu.has(node.id)).sort((a,b) => a.id.localeCompare(b.id))
+    const connected = te.filter(node => Yu.has(node.id))
+    const core = connected.length ? Math.max(56, Math.sqrt(connected.length) * 15) : 0
+    const gap = core ? 18 : 0
+    const inner = singles.length ? core + gap : core
+    const outer = Math.sqrt(inner * inner + singles.length * 105)
+    var gardenExtent = outer + 12
+    const anchors = singles.map((node, i) => {
+      const radius = Math.sqrt(inner * inner + (i + .5) * 105)
+      const angle = i * Math.PI * (3 - Math.sqrt(5))
+      node.x = radius * Math.cos(angle)
+      node.y = radius * Math.sin(angle)
+      return {node, x: node.x, y: node.y}
+    })
+    oe.force("center", null)
+      .force("garden-x", o.forceX(0).strength(.08))
+      .force("garden-y", o.forceY(0).strength(.08))
+      .force("garden-disk", () => {
+        // Constrain the next integrated position, including the visible node radius.
+        const retention = 1 - oe.velocityDecay()
+        for (const node of connected) {
+          if (node.fx != null || node.fy != null) continue
+          const x = node.x + node.vx * retention, y = node.y + node.vy * retention
+          const distance = Math.hypot(x, y), limit = Math.max(0, core - Oe(node))
+          if (distance > limit) {
+            node.vx = (x * limit / distance - node.x) / retention
+            node.vy = (y * limit / distance - node.y) / retention
+          }
+        }
+        for (const {node, x, y} of anchors) {
+          if (node.fx == null) node.vx = (x - node.x) / retention
+          if (node.fy == null) node.vy = (y - node.y) / retention
+        }
+      })`,
+  )
+  replace(
+    "o.select(I.canvas).call(Ct)",
+    `const surface = o.select(I.canvas).call(Ct)
+    if (gardenExtent && Ce < 0) {
+      const fit = Math.min(1, .92 * Math.min(M,O) / (2 * gardenExtent))
+      Ct.scaleExtent([Math.min(.25, fit), 4])
+      surface.call(Ct.transform, o.zoomIdentity.translate(M/2,O/2).scale(fit).translate(-M/2,-O/2))
+    }`,
   )
   replace(
     "function lt(D){",
     `const gardenDark = document.documentElement.getAttribute("saved-theme") === "dark"
     const categories = [
-      [/读书|阅读笔记|书籍|书评|books?|reading/i, "#388047", "#8ad69a"],
+      [/(?:^|\\/)书(?:\\/|$)|读书|阅读笔记|书籍|书评|books?|reading/i, "#388047", "#8ad69a"],
       [/影视|电影|电视剧|影评|movies?|films?|cinema/i, "#3878b9", "#88bfff"],
       [/教育硕士|教师资格|教硕|教育学/, "#995e28", "#e6b17e"],
       [/语言学习|英语学习|英语|日语|法语|news_reader/, "#79599b", "#c5a6e2"],
