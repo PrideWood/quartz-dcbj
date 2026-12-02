@@ -377,3 +377,16 @@ article .not-found-illustration {
     box-sizing: border-box;
   }
 }
+
+.bases-page .bases-view-tabs {
+  margin-top: 1.25rem;
+}
+
+.bases-page .bases-cards {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(8rem, (100% - 5 * 1rem) / 6)), 1fr)
+  ) !important;
+  gap: 1rem;
+  max-width: 59rem;
+}
