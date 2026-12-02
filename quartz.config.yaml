@@ -139,6 +139,7 @@ plugins:
         centerForce: 0.38
         linkDistance: 22
       globalGraph:
+        opacityScale: 0 # Show labels only on hover, at every zoom level.
         showTags: false
         repelForce: 0.36
         centerForce: 0.28
