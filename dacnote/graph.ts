@@ -23,38 +23,56 @@ export function styleGardenGraph(script: string): string {
   )
   replace(
     'oe.force("radial",o.forceRadial(at).strength(.2))',
-    `const singles = te.filter(node => !Yu.has(node.id)).sort((a,b) => a.id.localeCompare(b.id))
-    const connected = te.filter(node => Yu.has(node.id))
-    const core = connected.length ? Math.max(56, Math.sqrt(connected.length) * 15) : 0
-    const gap = core ? 18 : 0
-    const inner = singles.length ? core + gap : core
-    const outer = Math.sqrt(inner * inner + singles.length * 105)
-    var gardenExtent = outer + 12
-    const anchors = singles.map((node, i) => {
-      const radius = Math.sqrt(inner * inner + (i + .5) * 105)
+    `var gardenExtent = Math.max(64, 14 * Math.sqrt(te.length)) + 12
+    const radius = gardenExtent - 12
+    // Start throughout the disk. All notes remain free to move during relaxation.
+    te.forEach((node, i) => {
+      const distance = radius * Math.sqrt((i + .5) / te.length)
       const angle = i * Math.PI * (3 - Math.sqrt(5))
-      node.x = radius * Math.cos(angle)
-      node.y = radius * Math.sin(angle)
-      return {node, x: node.x, y: node.y}
+      node.x = distance * Math.cos(angle)
+      node.y = distance * Math.sin(angle)
     })
-    oe.force("center", null)
-      .force("garden-x", o.forceX(0).strength(.08))
-      .force("garden-y", o.forceY(0).strength(.08))
-      .force("garden-disk", () => {
-        // Constrain the next integrated position, including the visible node radius.
-        const retention = 1 - oe.velocityDecay()
-        for (const node of connected) {
-          if (node.fx != null || node.fy != null) continue
-          const x = node.x + node.vx * retention, y = node.y + node.vy * retention
-          const distance = Math.hypot(x, y), limit = Math.max(0, core - Oe(node))
-          if (distance > limit) {
-            node.vx = (x * limit / distance - node.x) / retention
-            node.vy = (y * limit / distance - node.y) / retention
-          }
+    // Seed linked components near distinct positions so their first link ticks
+    // do not pull every disconnected cluster through the origin.
+    const neighbors = new Map(te.map(node => [node, []]))
+    for (const {source, target} of ne) {
+      neighbors.get(source).push(target)
+      neighbors.get(target).push(source)
+    }
+    const seen = new Set()
+    for (const seed of te) {
+      if (seen.has(seed) || !neighbors.get(seed).length) continue
+      let hash = 2166136261
+      for (const char of seed.id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0
+      const bearing = (hash & 65535) / 65536 * 2 * Math.PI
+      const offset = .86 * radius * Math.sqrt((hash >>> 16) / 65536)
+      const group = [seed], cx = offset * Math.cos(bearing), cy = offset * Math.sin(bearing)
+      seen.add(seed)
+      for (let i = 0; i < group.length; i++) {
+        const node = group[i], angle = i * Math.PI * (3 - Math.sqrt(5))
+        node.x = cx + 5 * Math.sqrt(i) * Math.cos(angle)
+        node.y = cy + 5 * Math.sqrt(i) * Math.sin(angle)
+        for (const other of neighbors.get(node)) {
+          if (!seen.has(other)) { seen.add(other); group.push(other) }
         }
-        for (const {node, x, y} of anchors) {
-          if (node.fx == null) node.vx = (x - node.x) / retention
-          if (node.fy == null) node.vy = (y - node.y) / retention
+      }
+      if (group.length > te.length * .15) {
+        for (const node of group) { node.x -= cx; node.y -= cy }
+      }
+    }
+    oe.force("center", null)
+    oe.force("charge").distanceMax(100)
+    const gravity = .001
+    oe.force("garden-x", o.forceX(0).strength(gravity))
+      .force("garden-y", o.forceY(0).strength(gravity))
+      .force("garden-edge", alpha => {
+        for (const node of te) {
+          const distance = Math.hypot(node.x, node.y)
+          const overflow = distance + Oe(node) - radius
+          if (overflow <= 0) continue
+          const pull = alpha * overflow / distance
+          node.vx -= node.x * pull
+          node.vy -= node.y * pull
         }
       })`,
   )
