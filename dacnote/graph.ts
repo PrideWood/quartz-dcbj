@@ -40,6 +40,7 @@ export function styleGardenGraph(script: string): string {
       neighbors.get(source).push(target)
       neighbors.get(target).push(source)
     }
+    const groups = []
     const seen = new Set()
     for (const seed of te) {
       if (seen.has(seed) || !neighbors.get(seed).length) continue
@@ -57,6 +58,7 @@ export function styleGardenGraph(script: string): string {
           if (!seen.has(other)) { seen.add(other); group.push(other) }
         }
       }
+      groups.push(group)
       if (group.length > te.length * .15) {
         for (const node of group) { node.x -= cx; node.y -= cy }
       }
@@ -69,6 +71,49 @@ export function styleGardenGraph(script: string): string {
     oe.force("collide").radius(node => Oe(node) + 1)
     oe.force("garden-x", o.forceX(0).strength(.003))
       .force("garden-y", o.forceY(0).strength(.003))
+
+    // Move whole components without changing their internal link geometry.
+    // Along each outward ray, the last circle contact gives one shared gap.
+    groups.sort((a,b) => b.length - a.length)
+    const radii = new Map(linked.map(node => [node, Oe(node)]))
+    function packGroups() {
+      if (groups.length < 2) return
+      const placed = [...groups[0]]
+      const originX = o.mean(placed, n => n.x), originY = o.mean(placed, n => n.y)
+      for (const group of groups.slice(1)) {
+        const cx = o.mean(group, n => n.x), cy = o.mean(group, n => n.y)
+        const angle = Math.atan2(cy - originY, cx - originX)
+        const ux = Math.cos(angle), uy = Math.sin(angle)
+        let offset = -Infinity
+        for (const node of group) {
+          const localX = originX + node.x - cx, localY = originY + node.y - cy
+          const clearance = radii.get(node) + 22
+          for (const other of placed) {
+            const dx = other.x - localX, dy = other.y - localY
+            const across = dx * uy - dy * ux, contact = clearance + radii.get(other)
+            if (Math.abs(across) >= contact) continue
+            const exit = dx * ux + dy * uy + Math.sqrt(contact * contact - across * across)
+            offset = Math.max(offset, exit)
+          }
+        }
+        if (Number.isFinite(offset)) {
+          for (const node of group) {
+            node.x += originX + ux * offset - cx
+            node.y += originY + uy * offset - cy
+          }
+        }
+        for (const node of group) placed.push(node)
+      }
+    }
+    let packed = false, refreshSingles = false
+    oe.force("garden-pack", alpha => {
+      if (alpha > .1) packed = false
+      if ((!packed && alpha < .08) || alpha < oe.alphaMin()) {
+        packGroups()
+        refreshSingles = !packed
+        packed = true
+      }
+    })
 
     if (singles.length) {
       let layoutTick = 0
@@ -89,7 +134,7 @@ export function styleGardenGraph(script: string): string {
         const inside = (x,y) => envelope && o.polygonContains(envelope, [x,y])
         const displaced = []
         for (const node of singles) {
-          if (node.fx != null || (layoutTick && !inside(node.x,node.y) &&
+          if (node.fx != null || (layoutTick && !refreshSingles && !inside(node.x,node.y) &&
               !sites.find(node.x,node.y,12))) sites.add(node)
           else displaced.push(node)
         }
@@ -116,7 +161,8 @@ export function styleGardenGraph(script: string): string {
           if (node.fx != null) { node.x = node.fx; node.y = node.fy }
         }
         layoutTick++
-        if (layoutTick % 12 === 0 || alpha < oe.alphaMin()) placeSingles()
+        if (refreshSingles || layoutTick % 12 === 0 || alpha < oe.alphaMin()) placeSingles()
+        refreshSingles = false
       })
     }`,
   )
