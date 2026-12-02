@@ -25,7 +25,7 @@ export function styleGardenGraph(script: string): string {
     'oe.force("radial",o.forceRadial(at).strength(.2))',
     `var gardenExtent = Math.max(64, 12 * Math.sqrt(te.length)) + 12
     const radius = gardenExtent - 12
-    // Start throughout the disk. All notes remain free to move during relaxation.
+    // Seed positions before the linked components relax.
     const random = o.randomLcg(0.413)
     te.forEach(node => {
       const distance = radius * Math.sqrt(random())
@@ -62,17 +62,63 @@ export function styleGardenGraph(script: string): string {
       }
     }
     oe.force("center", null)
-    // Space individual notes by their visible size. Summing charges across a
-    // dense component pushes unrelated neighbors into a shell around it.
-    const linkedCharge = oe.force("charge").distanceMax(100)
-    const chargeLinkedNotes = alpha => linkedCharge(alpha)
-    chargeLinkedNotes.initialize = (nodes, random) =>
-      linkedCharge.initialize(nodes.filter(node => Yu.has(node.id)), random)
-    oe.force("charge", chargeLinkedNotes)
-    oe.force("collide").radius(node => Yu.has(node.id) ? Oe(node) + 1 : 5.7)
-    const gravity = .003
-    oe.force("garden-x", o.forceX(0).strength(gravity))
-      .force("garden-y", o.forceY(0).strength(gravity))`,
+    const linked = te.filter(node => Yu.has(node.id))
+    const singles = te.filter(node => !Yu.has(node.id))
+    oe.nodes(linked)
+    oe.force("charge").distanceMax(100)
+    oe.force("collide").radius(node => Oe(node) + 1)
+    oe.force("garden-x", o.forceX(0).strength(.003))
+      .force("garden-y", o.forceY(0).strength(.003))
+
+    if (singles.length) {
+      let layoutTick = 0
+      function placeSingles() {
+        // The envelope spans the gaps between connected components as well.
+        const corners = []
+        for (const node of linked) {
+          const pad = Oe(node) + 16
+          for (const dx of [-pad, pad]) {
+            for (const dy of [-pad, pad]) corners.push([node.x + dx, node.y + dy])
+          }
+        }
+        const envelope = o.polygonHull(corners)
+        const area = envelope ? Math.abs(o.polygonArea(envelope)) : 0
+        const reach = envelope ? Math.max(...envelope.map(([x,y]) => Math.hypot(x,y))) : 0
+        let extent = Math.max(reach + 16, Math.sqrt((area + singles.length * 250) / Math.PI))
+        const sites = o.quadtree().x(node => node.x).y(node => node.y)
+        const inside = (x,y) => envelope && o.polygonContains(envelope, [x,y])
+        const displaced = []
+        for (const node of singles) {
+          if (node.fx != null || (layoutTick && !inside(node.x,node.y) &&
+              !sites.find(node.x,node.y,12))) sites.add(node)
+          else displaced.push(node)
+        }
+        for (const node of displaced) {
+          // Sample the entire free area. Projecting a rejected position onto
+          // the envelope would concentrate displaced notes along its edge.
+          for (let attempt = 0; ; attempt++) {
+            if (attempt && attempt % 120 === 0) extent *= 1.025
+            const r = extent * Math.sqrt(random())
+            const angle = random() * 2 * Math.PI
+            const x = r * Math.cos(angle), y = r * Math.sin(angle)
+            if (r > extent * (.93 + .07 * random()) || inside(x,y) || sites.find(x,y,12)) continue
+            node.x = x
+            node.y = y
+            sites.add(node)
+            break
+          }
+        }
+        gardenExtent = Math.max(gardenExtent, extent + 8)
+      }
+      placeSingles()
+      oe.force("garden-clearance", alpha => {
+        for (const node of singles) {
+          if (node.fx != null) { node.x = node.fx; node.y = node.fy }
+        }
+        layoutTick++
+        if (layoutTick % 12 === 0 || alpha < oe.alphaMin()) placeSingles()
+      })
+    }`,
   )
   replace(
     "o.select(I.canvas).call(Ct)",
