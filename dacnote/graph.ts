@@ -62,8 +62,15 @@ export function styleGardenGraph(script: string): string {
       }
     }
     oe.force("center", null)
-    oe.force("charge").strength(node => Yu.has(node.id) ? -36 : -16).distanceMax(75)
-    const gravity = .0095
+    // Space individual notes by their visible size. Summing charges across a
+    // dense component pushes unrelated neighbors into a shell around it.
+    const linkedCharge = oe.force("charge").distanceMax(100)
+    const chargeLinkedNotes = alpha => linkedCharge(alpha)
+    chargeLinkedNotes.initialize = (nodes, random) =>
+      linkedCharge.initialize(nodes.filter(node => Yu.has(node.id)), random)
+    oe.force("charge", chargeLinkedNotes)
+    oe.force("collide").radius(node => Yu.has(node.id) ? Oe(node) + 1 : 5.7)
+    const gravity = .003
     oe.force("garden-x", o.forceX(0).strength(gravity))
       .force("garden-y", o.forceY(0).strength(gravity))`,
   )
