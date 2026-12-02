@@ -25,7 +25,7 @@ export function styleGardenGraph(script: string): string {
     'oe.force("radial",o.forceRadial(at).strength(.2))',
     `var gardenExtent = Math.max(64, 12 * Math.sqrt(te.length)) + 12
     const radius = gardenExtent - 12
-    // Seed positions before the linked components relax.
+    // Start throughout the disk. All notes remain free to move during relaxation.
     const random = o.randomLcg(0.413)
     te.forEach(node => {
       const distance = radius * Math.sqrt(random())
@@ -40,7 +40,6 @@ export function styleGardenGraph(script: string): string {
       neighbors.get(source).push(target)
       neighbors.get(target).push(source)
     }
-    const groups = []
     const seen = new Set()
     for (const seed of te) {
       if (seen.has(seed) || !neighbors.get(seed).length) continue
@@ -58,113 +57,22 @@ export function styleGardenGraph(script: string): string {
           if (!seen.has(other)) { seen.add(other); group.push(other) }
         }
       }
-      groups.push(group)
       if (group.length > te.length * .15) {
         for (const node of group) { node.x -= cx; node.y -= cy }
       }
     }
     oe.force("center", null)
-    const linked = te.filter(node => Yu.has(node.id))
-    const singles = te.filter(node => !Yu.has(node.id))
-    oe.nodes(linked)
-    oe.force("charge").distanceMax(100)
-    oe.force("collide").radius(node => Oe(node) + 1)
-    oe.force("garden-x", o.forceX(0).strength(.003))
-      .force("garden-y", o.forceY(0).strength(.003))
-
-    // Move whole components without changing their internal link geometry.
-    // Along each outward ray, the last circle contact gives one shared gap.
-    groups.sort((a,b) => b.length - a.length)
-    const radii = new Map(linked.map(node => [node, Oe(node)]))
-    function packGroups() {
-      if (groups.length < 2) return
-      const placed = [...groups[0]]
-      const originX = o.mean(placed, n => n.x), originY = o.mean(placed, n => n.y)
-      for (const group of groups.slice(1)) {
-        const cx = o.mean(group, n => n.x), cy = o.mean(group, n => n.y)
-        const angle = Math.atan2(cy - originY, cx - originX)
-        const ux = Math.cos(angle), uy = Math.sin(angle)
-        let offset = -Infinity
-        for (const node of group) {
-          const localX = originX + node.x - cx, localY = originY + node.y - cy
-          const clearance = radii.get(node) + 22
-          for (const other of placed) {
-            const dx = other.x - localX, dy = other.y - localY
-            const across = dx * uy - dy * ux, contact = clearance + radii.get(other)
-            if (Math.abs(across) >= contact) continue
-            const exit = dx * ux + dy * uy + Math.sqrt(contact * contact - across * across)
-            offset = Math.max(offset, exit)
-          }
-        }
-        if (Number.isFinite(offset)) {
-          for (const node of group) {
-            node.x += originX + ux * offset - cx
-            node.y += originY + uy * offset - cy
-          }
-        }
-        for (const node of group) placed.push(node)
-      }
-    }
-    let packed = false, refreshSingles = false
-    oe.force("garden-pack", alpha => {
-      if (alpha > .1) packed = false
-      if ((!packed && alpha < .08) || alpha < oe.alphaMin()) {
-        packGroups()
-        refreshSingles = !packed
-        packed = true
-      }
-    })
-
-    if (singles.length) {
-      let layoutTick = 0
-      function placeSingles() {
-        // The envelope spans the gaps between connected components as well.
-        const corners = []
-        for (const node of linked) {
-          const pad = Oe(node) + 16
-          for (const dx of [-pad, pad]) {
-            for (const dy of [-pad, pad]) corners.push([node.x + dx, node.y + dy])
-          }
-        }
-        const envelope = o.polygonHull(corners)
-        const area = envelope ? Math.abs(o.polygonArea(envelope)) : 0
-        const reach = envelope ? Math.max(...envelope.map(([x,y]) => Math.hypot(x,y))) : 0
-        let extent = Math.max(reach + 16, Math.sqrt((area + singles.length * 250) / Math.PI))
-        const sites = o.quadtree().x(node => node.x).y(node => node.y)
-        const inside = (x,y) => envelope && o.polygonContains(envelope, [x,y])
-        const displaced = []
-        for (const node of singles) {
-          if (node.fx != null || (layoutTick && !refreshSingles && !inside(node.x,node.y) &&
-              !sites.find(node.x,node.y,12))) sites.add(node)
-          else displaced.push(node)
-        }
-        for (const node of displaced) {
-          // Sample the entire free area. Projecting a rejected position onto
-          // the envelope would concentrate displaced notes along its edge.
-          for (let attempt = 0; ; attempt++) {
-            if (attempt && attempt % 120 === 0) extent *= 1.025
-            const r = extent * Math.sqrt(random())
-            const angle = random() * 2 * Math.PI
-            const x = r * Math.cos(angle), y = r * Math.sin(angle)
-            if (r > extent * (.93 + .07 * random()) || inside(x,y) || sites.find(x,y,12)) continue
-            node.x = x
-            node.y = y
-            sites.add(node)
-            break
-          }
-        }
-        gardenExtent = Math.max(gardenExtent, extent + 8)
-      }
-      placeSingles()
-      oe.force("garden-clearance", alpha => {
-        for (const node of singles) {
-          if (node.fx != null) { node.x = node.fx; node.y = node.fy }
-        }
-        layoutTick++
-        if (refreshSingles || layoutTick % 12 === 0 || alpha < oe.alphaMin()) placeSingles()
-        refreshSingles = false
-      })
-    }`,
+    // Space individual notes by their visible size. Summing charges across a
+    // dense component pushes unrelated neighbors into a shell around it.
+    const linkedCharge = oe.force("charge").distanceMax(100)
+    const chargeLinkedNotes = alpha => linkedCharge(alpha)
+    chargeLinkedNotes.initialize = (nodes, random) =>
+      linkedCharge.initialize(nodes.filter(node => Yu.has(node.id)), random)
+    oe.force("charge", chargeLinkedNotes)
+    oe.force("collide").radius(node => Yu.has(node.id) ? Oe(node) + 1 : 5.7)
+    const gravity = .003
+    oe.force("garden-x", o.forceX(0).strength(gravity))
+      .force("garden-y", o.forceY(0).strength(gravity))`,
   )
   replace(
     "o.select(I.canvas).call(Ct)",
@@ -186,7 +94,17 @@ export function styleGardenGraph(script: string): string {
       [/科技|软件|编程|前端|python|excel/i, "#217e83", "#82d3d5"],
       [/网课笔记/, "#a35974", "#efa9bf"]
     ]
-    function lt(D){`,
+    const mutedNodeColors = new Map()
+    function lt(node) {
+      const paint = gardenNodeColor(node)
+      if (!mutedNodeColors.has(paint.color)) {
+        const color = o.hsl(paint.color)
+        color.s *= .72
+        mutedNodeColors.set(paint.color, color.formatHex())
+      }
+      return {color: mutedNodeColors.get(paint.color), alpha: paint.alpha}
+    }
+    function gardenNodeColor(D){`,
   )
   replace(
     'return g?nt:D.id.startsWith("tags/")?rt:W.has(D.id)?it:tt',
