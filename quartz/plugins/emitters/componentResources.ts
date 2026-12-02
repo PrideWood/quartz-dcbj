@@ -1,3 +1,4 @@
+import { styleGardenGraph } from "../../../dacnote/graph"
 import { createHash } from "crypto"
 import { FullSlug, joinSegments } from "../../util/path"
 import { QuartzEmitterPlugin } from "../types"
@@ -78,7 +79,7 @@ function getComponentResources(ctx: BuildCtx): ComponentResources {
   return {
     css: [...componentResources.css],
     beforeDOMLoaded: [...componentResources.beforeDOMLoaded],
-    afterDOMLoaded: [...componentResources.afterDOMLoaded],
+    afterDOMLoaded: [...componentResources.afterDOMLoaded].map(styleGardenGraph),
     componentCssStrings: new Set(componentResources.css),
     cssOwners,
   }

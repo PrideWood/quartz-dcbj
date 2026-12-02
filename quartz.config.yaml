@@ -142,7 +142,7 @@ plugins:
         repelForce: 0.36
         centerForce: 0.28
         linkDistance: 24
-        enableRadial: false
+        enableRadial: true
     layout:
       position: right
       priority: 10
