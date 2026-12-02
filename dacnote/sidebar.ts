@@ -9,6 +9,12 @@ import DesktopOnly from "../quartz/components/DesktopOnly"
 import Flex from "../quartz/components/Flex"
 import MobileOnly from "../quartz/components/MobileOnly"
 
+// @ts-expect-error Quartz bundles inline scripts as strings.
+import earlySearch from "./earlySearch.inline"
+
+const SidebarSearch = Search()
+SidebarSearch.beforeDOMLoaded = earlySearch
+
 const ExternalLinkButton = () =>
   h(
     "a",
@@ -39,7 +45,7 @@ const sidebarControls = Flex({
   direction: "column",
   gap: "0.35rem",
   components: [
-    { Component: Search(), align: "stretch" },
+    { Component: SidebarSearch, align: "stretch" },
     {
       Component: Flex({
         gap: "0.35rem",
@@ -67,7 +73,7 @@ export const canvasSidebar = [
   Flex({
     direction: "column",
     gap: "0.5rem",
-    components: [{ Component: Search(), align: "stretch" }, { Component: Darkmode() }],
+    components: [{ Component: SidebarSearch, align: "stretch" }, { Component: Darkmode() }],
   }),
   Explorer(),
 ]

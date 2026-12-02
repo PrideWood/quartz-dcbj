@@ -133,6 +133,16 @@ plugins:
     enabled: true
   - source: "@quartz-community/graph"
     enabled: true
+    options:
+      localGraph:
+        repelForce: 0.32
+        centerForce: 0.38
+        linkDistance: 22
+      globalGraph:
+        repelForce: 0.36
+        centerForce: 0.28
+        linkDistance: 24
+        enableRadial: false
     layout:
       position: right
       priority: 10

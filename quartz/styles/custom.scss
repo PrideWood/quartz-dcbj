@@ -130,6 +130,28 @@ main.center article h2:not(.callout h2) {
   }
 }
 
+// Quartz samples these colors when drawing either graph on its canvas.
+.graph-view {
+  &.color-fill {
+    color: var(--folder-blue);
+  }
+  &.color-fill-focused {
+    color: var(--folder-rose);
+  }
+  &.color-fill-tag {
+    color: var(--folder-teal);
+  }
+  &.color-line {
+    color: var(--panel-border);
+  }
+  &.color-line-highlight {
+    color: var(--folder-violet);
+  }
+  &.color-text {
+    color: var(--dark);
+  }
+}
+
 // Center the icon row under the search field on content and list pages.
 .left.sidebar > .flex-component {
   width: 100%;
