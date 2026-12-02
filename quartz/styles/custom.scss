@@ -412,3 +412,13 @@ article .not-found-illustration {
   gap: 1rem;
   max-width: 59rem;
 }
+
+.bases-card-row[data-property="formula.CardTitle"] {
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--dark);
+
+  > .bases-card-label {
+    display: none;
+  }
+}
